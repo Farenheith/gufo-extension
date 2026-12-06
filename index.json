@@ -248,6 +248,27 @@
       ],
       "source": "https://github.com/gufo-extensions/nemotron"
     },
+    "qwen4moe_flavors": {
+      "description": "AtomicChat Qwen4-35B-A3B-Uncensored IQ ladder (codebook experts bound as-stored) on the qwen4_35b_a3b host, with embedded-nextn MTP",
+      "homepage": "https://github.com/codibre/qwen4moe_flavors_gufo_extension",
+      "license": "MIT",
+      "maintainers": [
+        "@Farenheith"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.67",
+          "digest": "sha256:ec26d01ddc3f3a9d04ef9973c4f33aea3437038ceb991702128382a09ec2800f",
+          "notes": "First release. Claim surface: the IQ ladder rungs (IQ2_XXS/IQ2_XS/IQ3_S/IQ4_XS) of AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF; weights are bound AS-STORED (stored bytes + flavor format_state, in-kernel decode, no load-time conversion). Runtime-proven cell: AD-IQ4_XS on Strix Halo (gfx1151, gufo Extension API 0.3.67) through llama-swap - load 5.0s, cold prefill 1,748-2,005 t/s at 8k-128k, decode ~40 t/s plain and 57-63 t/s with the artifact's own embedded nextn block (MTP, +43-57%). IQ2/IQ3 rungs are NOT runtime-proven yet (the IQ2 pair's Q4_0 token_embd awaits an as-stored embedding route). Q4_K_M/Q5_K_M builds stay upstream-blocked (in-tree PLE binder).",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "d4f12e7840c45f5737f2f35bd6da0339dc18f510",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/codibre/qwen4moe_flavors_gufo_extension"
+    },
     "strycast_qwen35moe": {
       "description": "Qwen3.6-35B-A3B and Ornith 1.5 122B on Strix Halo with MTP and DFlash2 speculative decoding",
       "homepage": "https://github.com/slimsami/strycast-qwen35moe-gufo-extension",
