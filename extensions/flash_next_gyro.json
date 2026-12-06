@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "name": "flash_next_gyro",
+  "description": "Qwen3.8 Flash-Next with Agention Gyro trellis (TQ2_T) routed experts on Strix Halo",
+  "homepage": "https://github.com/smpurkis/gyro-gufo-extension",
+  "license": "MIT",
+  "maintainers": [
+    "@smpurkis"
+  ],
+  "source": "https://github.com/smpurkis/gyro-gufo-extension",
+  "releases": [
+    {
+      "version": "0.2.0",
+      "revision": "d170eb900b68beeaf242e78e4301bac5a264bcea",
+      "digest": "sha256:38ed4a8153e49435dd21815b3a502e421156c3497e7e972c6c6437c23f409e23",
+      "api_version": ">= 0.3.46",
+      "platforms": [
+        "linux"
+      ],
+      "notes": "Thin shared-runtime rebuild: depends on qwen38_flash_next and contributes only a TQ2_T WeightSource, routed-expert Linear/LinearGroup stages and trellis kernels; Gufo owns the engine, KV, MTP, vision and cache. Provider flash-next-gyro-m coexists with built-in flash-next-q4. Pinned and validated on Gufo 00fd89c: 3/3 ctest and a real-artifact serve with BF16 mmproj and the shared Q8_0 MTP draft (27/34 drafts accepted, zero HIP errors). gufo-org/gufo#1313 is merged, so split.count = 0 opens as one file. F16 KV and SSD expert streaming are not exposed by the shared runtime; use resident experts and mmproj-BF16.gguf."
+    }
+  ]
+}

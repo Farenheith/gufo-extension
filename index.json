@@ -9,6 +9,16 @@
       ],
       "releases": [
         {
+          "api_version": ">= 0.3.43",
+          "digest": "sha256:384eec92ddb810f2d58713f578d5bd0780f824df9ff28c428f60e5e3dcd9a1dd",
+          "notes": "Security fix in the GGUF loader (crafted table counts could overflow the tensor table). Expert streaming runs on Gufo's expert store (gufo-org/gufo#1318). Control-token spellings in request text stay text. Faster decode; --prefill-batch is removed. Built on Gufo 60c48924.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "d78c48773bbd49caa3912482971ac02a10695ae9",
+          "version": "0.5.1"
+        },
+        {
           "api_version": ">= 0.3.3",
           "digest": "sha256:4389cd1a85d2209c61b9aaac3a0a43378069ad5220f65163ec704c6fa5fcc99c",
           "notes": "Extension API 0.3: prompts that arrive while another session decodes prefill one batch per pass (2048 tokens, following --prefill-batch), 36% faster with less total stall for the decoding session; prompt-cache restores and DSpark checkpoints wait for queued device writes. Built on Gufo a27bbf98 (after 0.34.0, included in 0.35.0).",
@@ -62,6 +72,58 @@
       ],
       "source": "https://github.com/gabrielperales/diffusiongemma-gufo-extension"
     },
+    "flash_next_gyro": {
+      "description": "Qwen3.8 Flash-Next with Agention Gyro trellis (TQ2_T) routed experts on Strix Halo",
+      "homepage": "https://github.com/smpurkis/gyro-gufo-extension",
+      "license": "MIT",
+      "maintainers": [
+        "@smpurkis"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.46",
+          "digest": "sha256:38ed4a8153e49435dd21815b3a502e421156c3497e7e972c6c6437c23f409e23",
+          "notes": "Thin shared-runtime rebuild: depends on qwen38_flash_next and contributes only a TQ2_T WeightSource, routed-expert Linear/LinearGroup stages and trellis kernels; Gufo owns the engine, KV, MTP, vision and cache. Provider flash-next-gyro-m coexists with built-in flash-next-q4. Pinned and validated on Gufo 00fd89c: 3/3 ctest and a real-artifact serve with BF16 mmproj and the shared Q8_0 MTP draft (27/34 drafts accepted, zero HIP errors). gufo-org/gufo#1313 is merged, so split.count = 0 opens as one file. F16 KV and SSD expert streaming are not exposed by the shared runtime; use resident experts and mmproj-BF16.gguf.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "d170eb900b68beeaf242e78e4301bac5a264bcea",
+          "version": "0.2.0"
+        }
+      ],
+      "source": "https://github.com/smpurkis/gyro-gufo-extension"
+    },
+    "flash_next_iq": {
+      "description": "Qwen3.8-Flash-Next UD-IQ4_XS (Unsloth Dynamic 3.1 and the 2026-10 export) on Strix Halo through Gufo's shared Flash-Next runtime, with MTP drafting and vision",
+      "homepage": "https://github.com/storm1er/flash-next-iq-gufo-extension",
+      "license": "MIT",
+      "maintainers": [
+        "@storm1er"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.46",
+          "digest": "sha256:c9f5754d5d05916423c796c3cac100a112b46e6d7442ecf610c69c239a2de451",
+          "notes": "Runs on the shared Flash-Next runtime: depends on qwen38_flash_next and contributes a WeightSource for the Unsloth Dynamic encodings plus Linear/LinearGroup/MoeFfn stages and their IQ/Q6_K kernels; Gufo owns passes, KV, MTP, vision and the cache. Pinned and validated on Gufo v0.38.1 (builds and passes its operator tests on v0.37.0). On a UD-IQ4_XS export, greedy output is token-identical to 0.2.0 on Gufo 0.34 across ten HTTP cases (decode, 3.5K and 12.6K prompts, vision, two concurrent sessions), with ~8.6 GiB less device memory; decode at parity, prefill within 2% (8% on the Q6_K-trunk UD 3.1 file).",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "5b8a44267f32f7580f791b040fe5ee8bde93a5dc",
+          "version": "0.3.0"
+        },
+        {
+          "api_version": ">= 0.3.0",
+          "digest": "sha256:1eac21ac3d8cb142e6ab51bfd9389b8799f24f928dc3564c238ed29e959a9671",
+          "notes": "UD 3.1 UD-IQ4_XS: IQ3_XXS/IQ4_XS/IQ2_S gate/up, Q5_0/IQ4_NL/Q2_0 down (Q2_0 loaded as an unsized tensor), IQ4_XS embeddings, Q6_K trunk on the F16 matrix cores in prefill; also the 2026-10 IQ3_S/IQ4_XS/IQ4_NL export. Built on Gufo 0.34.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "9ce08cef17151aca3751ea2528765902054c54c4",
+          "version": "0.2.0"
+        }
+      ],
+      "source": "https://github.com/storm1er/flash-next-iq-gufo-extension"
+    },
     "flint": {
       "description": "Flint 40B MoE text generation with optional DFlash2 speculative decoding",
       "homepage": "https://github.com/brunobarbosaux-ai/flint-gufo-extension",
@@ -70,6 +132,26 @@
         "@brunobarbosaux-ai"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.0",
+          "digest": "sha256:8508f149c1f80429cdf584c84737a38892bc6589ee1b4bd92f900ecf704ebac6",
+          "notes": "Sliding-window layers become a ring in the continuation cache (payload_layout flint-kv-rows-window-v1; state_abi unchanged): a 130k frontier retains 3,995,190,656 B instead of 12,946,504,512 B, so an identical repeat restores all 128,981 tokens from RAM in 51 ms and, after a disk restart, 128,980 from disk in 1.4 s; the 8 GiB retained-snapshot cap is unchanged and no longer binds, and 60k disk restart reuse is no longer refused. Cache identity changes, so 0.4.0 disk caches are a miss by design and re-prefill. Weights load through a pinned staging buffer on four threads: under page-cache pressure a 131072 load drops from 133 s to 64 s, for 0.3-0.5 s on a healthy node (8.0-8.5 -> 8.5-9.0 s). At 262144 the per-session request state falls from 26.0 GiB to about 8.7 GiB, so four sessions load in 9.5 s using 60.0 GiB and eight fit on a 128 GB box. Matrix-core decode attention is compiled but OFF by default; the default build keeps the 0.4.0 decode kernel and flipping it is gated on documented prerequisites. drafter_parity now starts each prompt from Reset() and an odd prefill_tile is rejected at load. Greedy output is byte-identical to 0.4.0 on short prompts. Built and validated on Gufo v0.36.0 (API 0.3.42); source builds on any 0.3.x host.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "dcccec1bec9941973c6e6e0e66273b8db1953c89",
+          "version": "0.5.0"
+        },
+        {
+          "api_version": ">= 0.3.0",
+          "digest": "sha256:3b8e9e867fe187bb7e6fa2a18c3d7a483c8c45d16afc4e9667e685653ff07557",
+          "notes": "Native tool calls (OpenAI tools/tool_choice, flint-glm dialect, buffered and streamed) and a per-layer row continuation cache: each layer's K/V is append rows, so a capture copies only the valid tokens and a follow-up turn only the new tail; per-session memory is unchanged from 0.3.1. Prefill is split-invariant with even-row checkpoints; the drafter attends to history injected after a restore (8k repeat 41.5 -> 54.0 t/s, follow-up 43.5 -> 68.6); the GGUF mapping is released after upload (load RSS 26.3 -> 2.4 GB). Cache identity is flint-rocm-session-v2/flint-kv-rows-v2, so 0.3.1 disk caches are a miss by design. Greedy output is deterministic per build and spec-on equals spec-off; output can differ from 0.3.1 because prefill now runs every pass on the prefill kernels and the K-quant WMMA dot uses explicit FMAs. The 8 GiB retained-snapshot cap is unchanged. Built and validated on Gufo v0.36.0 (API 0.3.42); source builds on any 0.3.x host. At 262144 tokens, one session loads in ~10 s and two are admitted.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "cf9f7aa02991049647abe9487979681e8fd99e2b",
+          "version": "0.4.0"
+        },
         {
           "api_version": ">= 0.3.0",
           "digest": "sha256:a112bc6e7abc0f3094664301465eaf5e157391f7d8cb01828c87f20ebf2f13cd",
@@ -143,36 +225,47 @@
       ],
       "source": "https://github.com/franzmoca/gemma4-gufo-extension"
     },
-    "inkling2": {
-      "description": "Inkling 2 Mini (looped MoE, native NVFP4 experts) on Strix Halo: Unsloth GGUFs, vision, tool calls, reasoning control, batched decode and a 1,000,000-token context",
-      "homepage": "https://github.com/headbouyJB/inkling2-gufo",
+    "hy4flash": {
+      "description": "Tencent Hy4 Flash on Strix Halo: DFly2 drafting, vision, tool calls and reasoning",
+      "homepage": "https://github.com/franzmoca/hy4-gufo-extension",
       "license": "MIT",
       "maintainers": [
-        "@headbouyJB"
+        "@franzmoca"
       ],
       "releases": [
         {
-          "api_version": ">= 0.3.20",
-          "digest": "sha256:de1fc1d266d4f1b5d5fa62e1eff88c709554d48067fc1ab376cff3cade060c7f",
-          "notes": "Batched decode: routed-expert kernels run shared experts together; 4 sessions 79.6 to 86.2 tok/s, outputs bit-identical to 0.1.1. Built on Gufo 0.35.0; tested in-tree and as an installed module.",
+          "api_version": ">= 0.3.43",
+          "digest": "sha256:3912244f6c780eb049c3b3104ce95719e72412e3979a5fe864c4bb68b3bc51b8",
+          "notes": "Hy4 Flash (hy_v4_flash) on gfx1151: chat, reasoning, tool calls, image input, prompt cache and Tencent's DFly2 drafter; loads the Xylolabs and AngelSlim Q4_K_M GGUFs. Built on Gufo abebd1c0.",
           "platforms": [
             "linux"
           ],
-          "revision": "8bb6cd5eaa76c3aa27c74ca005622735aa294a98",
-          "version": "0.1.2"
-        },
+          "revision": "fb7fa445ba24fc9bc1948d7cab26f0607ba7964d",
+          "version": "0.3.1"
+        }
+      ],
+      "source": "https://github.com/franzmoca/hy4-gufo-extension"
+    },
+    "kolibri1": {
+      "description": "Aleph Alpha Bienenelfe 1.1 / Kolibri 1.1 (75B-A3.44B hybrid SWA + 2-level sparse NoPE MoE, 256K) on Strix Halo: prompt-lookup drafting, tool calls, reasoning and continuation cache",
+      "homepage": "https://github.com/accemlcc/kolibri-gufo-extension",
+      "license": "MIT",
+      "maintainers": [
+        "@accemlcc"
+      ],
+      "releases": [
         {
-          "api_version": ">= 0.3.20",
-          "digest": "sha256:183dc1fe5c319cfdca9881be0e17b13358b10ce8c53eca209a58ed7c9bd37d34",
-          "notes": "First registry release. Built on Gufo 0.35.0; also tested as an installed module.",
+          "api_version": ">= 0.3.29",
+          "digest": "sha256:494e5dc675c3744ec7d132f19860800c78bfee8016981c1bc40410e1df7bf87c",
+          "notes": "Aleph Alpha Kolibri 1.1 / Bienenelfe 1.1 (kolibri1) on gfx1151: 40 SWA (513-token ring, precomputed NeoX RoPE + fused QK, single-launch batched wraparound rollback) + 10 sparse global NoPE layers sharing 4 NVFP4-rounded KV stores with 2-level Lightning Indexer (coarse block-mean pool + deterministic 256-bin GPU radix top-2048 + sink/recent keys), 384-expert top-6 sigmoid MoE + shared expert, prompt-lookup speculative decode, tool calls, reasoning, and component-cache-v1 continuation. Verified with standalone gufo extension install on Gufo v0.40.0 (37f2000, API 0.3.67), ctest 2/2 passed, and 32K/128K needle-in-a-haystack retrieval.",
           "platforms": [
             "linux"
           ],
-          "revision": "14fc91d77056153a7e080b165bce12f869d63bec",
+          "revision": "67d8f339c816ef95fb113be81662768cb40ff6bd",
           "version": "0.1.1"
         }
       ],
-      "source": "https://github.com/headbouyJB/inkling2-gufo"
+      "source": "https://github.com/accemlcc/kolibri-gufo-extension"
     },
     "lfm3": {
       "description": "LFM3 1.7B text, LFM3-VL 2B, LFM3-Audio 2B and d1-Omni 2B on Strix Halo",
@@ -182,6 +275,28 @@
         "@fedeizzo"
       ],
       "releases": [
+        {
+          "api_version": ">= 0.3.50",
+          "digest": "sha256:bb7ce2caad53ad48998518157fc5f15c5d1fdc3c1b4aca2e8f62657449ec28ab",
+          "notes": "Open WebUI realtime voice calls: conversations list their voice (female, the only one replies speak) and delete rejected user turns. Needs Gufo with extension API 0.3.50 (conversation turn transcripts).",
+          "platforms": [
+            "linux",
+            "windows"
+          ],
+          "revision": "cd7b8514bfced4d125a32dc990d6e0df71eaa9da",
+          "version": "0.7.0"
+        },
+        {
+          "api_version": ">= 0.3.20",
+          "digest": "sha256:3714c2681815f5d262f2b89b4516f47db0322de18dae61a153697584983584f8",
+          "notes": "Fixes SharePool most-vexing-parse bug and transposes short-convolution weights for SIMD in the NPU backbone (+13% to +19% NPU prefill across LFM3 models, exact GPU/NPU parity).",
+          "platforms": [
+            "linux",
+            "windows"
+          ],
+          "revision": "a2135d8a5c134dd0e131753ce5ac62cf8e6513a3",
+          "version": "0.6.2"
+        },
         {
           "api_version": ">= 0.3.20",
           "digest": "sha256:4b1764c893903640f00066b39881f9f829b90d935ad48d2f04547ae13f6fcf25",
@@ -217,6 +332,27 @@
       ],
       "source": "https://github.com/gufo-org/lfm3-gufo-extension"
     },
+    "ling32air": {
+      "description": "inclusionAI Ling-3.2-air (124B-A5.1B hybrid KDA + Gated MLA) on Strix Halo: native MTP (blk.42) drafting, ling3vl vision, tool calls and reasoning",
+      "homepage": "https://github.com/accemlcc/ling32-gufo-extension",
+      "license": "MIT",
+      "maintainers": [
+        "@accemlcc"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.29",
+          "digest": "sha256:9105f1351ef3af3570dc53796c271f950a31c5e57d9e14f8ef0346379c4c954f",
+          "notes": "Ling-3.2-air (bailingmoe3) on gfx1151: hybrid KDA + Gated MLA with interleaved M-RoPE, FP16 WMMA Flash-MLA prefill across all 7 MLA + MTP blk.42 layers, KV-only MTP catch-up, zero-config 32K short-vocab MTP draft head with hysteresis fallback, adaptive confidence-gated MTP drafting (N=1..7), ling3vl vision with 3D M-RoPE, tool calls, reasoning, and KDA+MLA+MTP+Vision prefix cache continuation; includes serving/vision fixes (gufo_ext_cache link, unbounded image prompt counting, --speculative mtp gating). Verified with standalone gufo extension install on Gufo v0.40.0 (37f2000, API 0.3.67) and 71440da3 (API 0.3.29).",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "12c90e2cf648c111cd00c87668d083e6733e8311",
+          "version": "0.1.1"
+        }
+      ],
+      "source": "https://github.com/accemlcc/ling32-gufo-extension"
+    },
     "nemotron": {
       "description": "NVIDIA Nemotron 3.5 Bolt 74B-A9B on Strix Halo: LiLiCorr drafting, image input and Gufo's continuation cache",
       "homepage": "https://github.com/gufo-extensions/nemotron",
@@ -247,6 +383,150 @@
         }
       ],
       "source": "https://github.com/gufo-extensions/nemotron"
+    },
+    "nemotron_asr": {
+      "description": "NVIDIA Nemotron 3.5 ASR Streaming 0.6B on Strix Halo: speech recognition in 40 languages for uploads and live audio",
+      "homepage": "https://github.com/gufo-extensions/nemotron_asr",
+      "license": "MIT AND Apache-2.0 AND ISC",
+      "maintainers": [
+        "@mduka"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.22",
+          "digest": "sha256:8f389da25fef0e856b6caf4e17b6a59b9e590097c45b673935411861aa09b0be",
+          "notes": "An upload that does not decode as audio is answered with `400 invalid_audio_input` instead of 500 (extension API 0.3.22); transcription unchanged from 0.2.0. Built on Gufo 0.37.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "d0d42e5eb3df14cccbf70c5476be3a78c477e61a",
+          "version": "0.3.1"
+        },
+        {
+          "api_version": ">= 0.3.4",
+          "digest": "sha256:3364b80cccf2233a636c58ce3a7ee6ff14f36810ae25c1c58ecc8f3ac5f6279f",
+          "notes": "`--live-lookahead 0|3|6|13` sets how often live sessions send text (every 0.08 to 1.12 s, default 0.56 s); `gufo model install nemotron-3.5-asr` installs the tested weights. Built on Gufo 0.35.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "82f99250e210203e407430cc793598d285290d65",
+          "version": "0.2.0"
+        },
+        {
+          "api_version": ">= 0.3.0",
+          "digest": "sha256:1902e373a36b3ca1be9b10adfb3eacd9f11a8e66dd161a0f7868f6aa5977ebce",
+          "notes": "Uploads and the realtime WebSocket from the Hugging Face directory, with language detection; every matrix product on the matrix cores, tokens identical to the reference's offline transcription. Built on Gufo 0.34.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "c256b6979cc8e4af3005623459bfadda25488576",
+          "version": "0.1.2"
+        }
+      ],
+      "source": "https://github.com/gufo-extensions/nemotron_asr"
+    },
+    "omnivoice": {
+      "description": "k2-fsa OmniVoice on Strix Halo: multilingual zero-shot speech synthesis with voice design and voice cloning",
+      "homepage": "https://github.com/gufo-extensions/omnivoice",
+      "license": "MIT AND Apache-2.0 AND BSD-2-Clause",
+      "maintainers": [
+        "@mduka"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.0",
+          "digest": "sha256:ad3de2b242a9e6442005525f1bf8666536e97a1e72bcb9f6f49e245a696de863",
+          "notes": "Code and synthesis unchanged from 0.2.1. Built on Gufo 0.37.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "7ee40b43f1610e31be51f03d853836fe401c70af",
+          "version": "0.2.3"
+        },
+        {
+          "api_version": ">= 0.3.0",
+          "digest": "sha256:70f608de6d4196a38bab171af3a850547c538480ac71856bbc7b5ca875cfa1a2",
+          "notes": "`gufo model install omnivoice` installs the tested weights (Gufo 0.35.0 or later); synthesis unchanged from 0.2.0. Built on Gufo 0.35.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "3398d87a8c7a4326e4edc777462d06fd40a9fad4",
+          "version": "0.2.1"
+        },
+        {
+          "api_version": ">= 0.3.0",
+          "digest": "sha256:eaed28e8c234b9a2378929368e2b006f813fec512fe11bc75ec485a1294c50b8",
+          "notes": "Speech synthesis from the Hugging Face directory: automatic voice, voice design and voice cloning. Built on Gufo 0.34.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "2edaf71555ee103da8c8d435b5f77f5306904495",
+          "version": "0.2.0"
+        }
+      ],
+      "source": "https://github.com/gufo-extensions/omnivoice"
+    },
+    "qwen38_flash_next_exl3": {
+      "description": "Qwen3.8 Flash-Next EXL3 4.05, 3.05 and 2.05 bpw checkpoints on Strix Halo with MTP speculative decoding",
+      "homepage": "https://github.com/gufo-org/qwen38-flash-next-exl3-gufo-extension",
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@fedeizzo"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.46",
+          "digest": "sha256:ffb3994a8490a02a979a74c38b6880c7c56982a14b5b514b37ef7af949e4cf27",
+          "notes": "Faster decode GEMV (Wht128Signed + HalfPairScaled + vectorized staging/output) and prefill GEMM (permlanex16 without redundant copy) with bit-identical outputs across 2/3/4 bpw. Needs Gufo 831c55d3 or later; Linux only.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "3b3675c7f2fcab549b9f7a26606bc54255da183f",
+          "version": "0.1.3"
+        },
+        {
+          "api_version": ">= 0.3.46",
+          "digest": "sha256:1fd7bf1fed41325f73b28fdba7a094f5869b4f5a7f10105c450e6acc8ba61919",
+          "notes": "Same production code as 0.1.1; the ops test now uses its own SwiGLU kernel instead of a private Gufo header. Needs Gufo 831c55d3 or later; Linux only.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "9f1cac825391e362a142266807399940c38f677a",
+          "version": "0.1.2"
+        },
+        {
+          "api_version": ">= 0.3.46",
+          "digest": "sha256:58a14c011fb89cb8a3115b50212394ad669667424036e5d3173dfb6d69c9aaf6",
+          "notes": "First release: EXL3 providers flash-next-exl3-4bpw, -3bpw and -2bpw (HIP, gfx1151) with checkpoint MTP drafting, built on Gufo's in-tree qwen38_flash_next runtime. Needs Gufo 831c55d3 or later (loadable modules with depends, gufo-org/gufo#1376); Linux only.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "fd1c48c8ec234ba23f25ae89dbc5e4892208a9fc",
+          "version": "0.1.1"
+        }
+      ],
+      "source": "https://github.com/gufo-org/qwen38-flash-next-exl3-gufo-extension"
+    },
+    "qwen38_flash_next_flavors": {
+      "description": "Qwen3.8-Flash-Next (qwen4exp) containers on Strix Halo that gufo core rejects: pruned 256-expert coder builds and 512-expert requantizations, IQ1_M through Q5_1, with the per-layer n-gram table served from disk",
+      "homepage": "https://github.com/codibre/qwen38-flash-next-flavors-gufo-extension",
+      "license": "MIT",
+      "maintainers": [
+        "@codibre"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.37",
+          "digest": "sha256:028658fd6b160bbb145955ed735836f89b667ec0e2a65406975d83e8775e2d37",
+          "notes": "First registry release, as qwen38_flash_next_flavors. Installs as a module against a released gufo 0.3.37, no core patch. Serves the ISTA GSQ-RCO Coder IQ1_M (256 experts, IQ4_NL n-gram table), AtomicChat AD-4.27bpw-Q4_K_M-M64 (512 experts, three shards, Q5_1 table) and the Swift 1.5 GSQ-RCO IQ3_S re-quantization. Measured on gfx1151 with 128 GiB unified memory.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "c22d6ebeded7f34f5929503d54ba1d53b9867aad",
+          "version": "0.2.0"
+        }
+      ],
+      "source": "https://github.com/codibre/qwen38-flash-next-flavors-gufo-extension"
     },
     "qwen4moe_flavors": {
       "description": "AtomicChat Qwen4-35B-A3B-Uncensored IQ ladder (codebook experts bound as-stored) on the qwen4_35b_a3b host, with embedded-nextn MTP",
@@ -319,6 +599,47 @@
         }
       ],
       "source": "https://github.com/D3rPapts/upscale-gufo-extension"
+    },
+    "voxcpm": {
+      "description": "OpenBMB VoxCPM2 on Strix Halo: multilingual 48 kHz speech synthesis with voice design and voice cloning",
+      "homepage": "https://github.com/gufo-extensions/voxcpm",
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@mduka"
+      ],
+      "releases": [
+        {
+          "api_version": ">= 0.3.24",
+          "digest": "sha256:55727fea4f9ec3c333218a7888018b580f8958b2a58c07f53c77654c5289a76d",
+          "notes": "Declares two GPU hardware queues (extension API 0.3.24), so `gufo serve tts` decodes audio beside generation without `GPU_MAX_HW_QUEUES`: 4 to 5 % faster with the Q8_0 file, 3 to 4 % with bfloat16 weights; cloning without a transcript (a preset without one, or `voice_clone_mode: speaker_embedding_only`) works instead of failing with 500. Built on Gufo 0.37.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "6a0ae5fb16f5581822db3e0faefab5f7eafa0727",
+          "version": "0.2.2"
+        },
+        {
+          "api_version": ">= 0.3.0",
+          "digest": "sha256:a6063558ba53b01840a1f5121187477fabf373892dc19930d1b2a14d1b26dcca",
+          "notes": "`gufo model install voxcpm2` or `voxcpm2-q8` installs the tested Hugging Face weights or audio.cpp's Q8_0 GGUF (Gufo 0.35.0 or later); synthesis unchanged from 0.1.0. Built on Gufo 0.35.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "46bee8f0773fa03a2ad4de0d3aa8a99e1eddaf9a",
+          "version": "0.1.1"
+        },
+        {
+          "api_version": ">= 0.3.0",
+          "digest": "sha256:1b8900164cc69c636389f664b3152fd2de1327ba26c475403a252da1a5b40ae2",
+          "notes": "Speech synthesis from the Hugging Face directory or audio.cpp's GGUFs (Q8_0 products on the matrix cores): automatic voice, voice design and voice cloning. Built on Gufo 0.34.0.",
+          "platforms": [
+            "linux"
+          ],
+          "revision": "f1f00b518dd6b33e39a861bc3e84083acaf4c1e1",
+          "version": "0.1.0"
+        }
+      ],
+      "source": "https://github.com/gufo-extensions/voxcpm"
     }
   },
   "schema": 1
